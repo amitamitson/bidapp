@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Property Auction</title>
+<title>Friendly Auction</title>
 <link rel="stylesheet" href="style.css"/>
 </head>
 <body>
 <div class="container">
   <header>
-    <h1>🏠 Property Auction</h1>
+    <h1>🤝 Friendly Auction</h1>
     <p>Random property order, budget-limited bidding</p>
   </header>
 
@@ -18,24 +18,36 @@
       <h2>Setup Auction</h2>
       <div class="form-grid">
         <label>
-          Properties (one per line)
-          <textarea id="propertiesInput" rows="8" placeholder="123 Main St&#10;456 Oak Ave&#10;789 Pine Rd"></textarea>
+          Room Code
+          <input id="roomCodeInput" placeholder="leave blank to generate" />
+          <small>Share this code with players</small>
         </label>
         <label>
-          Player Names (one per line)
-          <textarea id="playersInput" rows="4" placeholder="Alice&#10;Bob&#10;Charlie"></textarea>
+          Your Name
+          <input id="myNameInput" placeholder="Your name" />
+        </label>
+        <label>
+          Properties (one per line)
+          <textarea id="propertiesInput" rows="8" placeholder="ask&#10;para&#10;aile&#10;x&#10;y&#10;z"></textarea>
         </label>
         <label>
           Starting Budget per Player
-          <input id="budgetInput" type="number" min="1" value="1000"/>
+          <input id="budgetInput" type="number" min="1" value="20"/>
         </label>
         <label>
           Starting Bid Increment
-          <input id="incrementInput" type="number" min="1" value="10"/>
+          <input id="incrementInput" type="number" min="1" value="1"/>
+        </label>
+        <label>
+          Join Room Code
+          <input id="joinRoomInput" placeholder="Enter room code to join" />
         </label>
       </div>
-      <button id="startBtn" class="primary">Start Auction</button>
-      <p class="hint">Hosted on GitHub Pages. Data stays in your browser.</p>
+      <div class="actions">
+        <button id="createBtn" class="primary">Create Room & Start as Host</button>
+        <button id="joinBtn" class="secondary">Join Room</button>
+      </div>
+      <div id="shareBox" class="hint hidden"></div>
     </section>
 
     <section class="auction hidden" id="auction">
@@ -78,6 +90,7 @@
     </section>
   </main>
 </div>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

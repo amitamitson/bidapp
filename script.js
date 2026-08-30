@@ -21,6 +21,7 @@ const leaderBid = document.getElementById('leaderBid');
 const historyTableBody = document.querySelector('#historyTable tbody');
 const nextPropertyBtn = document.getElementById('nextPropertyBtn');
 const resetBtn = document.getElementById('resetBtn');
+const bidFeedEl = document.getElementById('bidFeed');
 
 let roomCode = null;
 let myName = null;
@@ -30,6 +31,7 @@ let conn = null;
 let connections = new Map();
 let myPeerId = null;
 let state = null;
+let bidLog = [];
 
 function getParams(){
   const p = new URLSearchParams(location.search);
@@ -56,6 +58,7 @@ function renderAll(){
   renderBids();
   renderHistory();
   renderProgress();
+  renderBidFeed();
 }
 
 function renderProperty(){
@@ -103,21 +106,28 @@ function renderBids(){
   leaderBid.textContent = highest.amount?`$${highest.amount}`:'—';
   biddingInfo.textContent = `Max bid: remaining budget. Min increase $${state.increment}`;
   
-  if(!isHost){
-    bidsContainer.querySelectorAll('button').forEach(btn=>{
-      btn.onclick=()=>{
-        const row=btn.parentElement;
-        const input=row.querySelector('input');
-        let val=parseInt(input.value)||0;
-        const player=state.players[myPeerId];
-        if(val>player.remaining){alert(`Cannot bid more than remaining $${player.remaining}`);input.value=player.remaining;return;}
-        const prev=(state.bids[state.currentIndex]||{})[myPeerId]||0;
-        if(val<=prev){alert('Bid must be higher than your previous bid');return;}
-        if(val-prev<state.increment){alert(`Bid must increase by at least $${state.increment}`);return;}
-        if(conn && conn.open){ conn.send({type:'bid', amount:val}); }
-      };
-    });
-  }
+  bidsContainer.querySelectorAll('button').forEach(btn=>{
+    btn.onclick=()=>{
+      const row=btn.parentElement;
+      const input=row.querySelector('input');
+      let val=parseInt(input.value)||0;
+      const player=state.players[myPeerId];
+      if(val>player.remaining){alert(`Cannot bid more than remaining $${player.remaining}`);input.value=player.remaining;return;}
+      const prev=(state.bids[state.currentIndex]||{})[myPeerId]||0;
+      if(val<=prev){alert('Bid must be higher than your previous bid');return;}
+      if(val-prev<state.increment){alert(`Bid must increase by at least $${state.increment}`);return;}
+      if(isHost){
+        state.bids[state.currentIndex]=state.bids[state.currentIndex]||{};
+        state.bids[state.currentIndex][myPeerId]=val;
+        bidLog.push(`${player.name} bid $${val} on ${state.properties[state.currentIndex]}`);
+        if(bidLog.length>100) bidLog.shift();
+        broadcastState();
+        renderAll();
+      }else if(conn && conn.open){
+        conn.send({type:'bid', amount:val});
+      }
+    };
+  });
 }
 
 function renderHistory(){
@@ -132,6 +142,16 @@ function renderHistory(){
 function renderProgress(){
   const pct = state.properties.length?((state.currentIndex)/state.properties.length)*100:100;
   progressBar.style.width=`${pct}%`;
+}
+
+function renderBidFeed(){
+  if(!bidFeedEl) return;
+  bidFeedEl.innerHTML = '';
+  bidLog.slice(-20).reverse().forEach(entry=>{
+    const li=document.createElement('li');
+    li.textContent = entry;
+    bidFeedEl.appendChild(li);
+  });
 }
 
 function broadcastState(){
@@ -157,6 +177,7 @@ function initHostPeer(code, setup){
     myPeerId = id;
     myName = setup.name;
     state.players[id] = {name:myName, budget, remaining:budget, owned:[]};
+    bidLog.push(`${myName} created room ${code} and is hosting`);
     setupSection.classList.add('hidden');
     auctionSection.classList.remove('hidden');
     nextPropertyBtn.disabled=false;
@@ -170,10 +191,15 @@ function initHostPeer(code, setup){
     c.on('data', msg=>{
       if(msg.type==='join'){
         const name = msg.name || 'Player';
+        const isNew = !state.players[c.peer];
         if(!state.players[c.peer]){
           state.players[c.peer] = {name, budget, remaining:budget, owned:[]};
         }else{
           state.players[c.peer].name = name;
+        }
+        if(isNew){
+          bidLog.push(`${name} joined the room`);
+          if(bidLog.length>100) bidLog.shift();
         }
         c.send({type:'state', state});
         broadcastState();
@@ -188,6 +214,8 @@ function initHostPeer(code, setup){
         if(amount-prev<state.increment) return;
         state.bids[state.currentIndex]=state.bids[state.currentIndex]||{};
         state.bids[state.currentIndex][pid]=amount;
+        bidLog.push(`${player.name} bid $${amount} on ${state.properties[state.currentIndex]}`);
+        if(bidLog.length>100) bidLog.shift();
         broadcastState();
       }
     });
@@ -222,6 +250,7 @@ function startPlayer(code, name){
 function closeCurrentProperty(){
   if(!isHost) return;
   const idx = state.currentIndex;
+  const prop = state.properties[idx];
   const bids = state.bids[idx]||{};
   let winnerId=null, winningBid=0;
   Object.entries(bids).forEach(([pid,bid])=>{
@@ -230,11 +259,16 @@ function closeCurrentProperty(){
   if(winnerId && winningBid>0){
     const winner = state.players[winnerId];
     winner.remaining -= winningBid;
-    winner.owned.push(state.properties[idx]);
-    state.history.push({property:state.properties[idx], winner:winner.name, price:winningBid});
+    winner.owned.push(prop);
+    state.history.push({property:prop, winner:winner.name, price:winningBid});
+    bidLog.push(`🏆 ${winner.name} won ${prop} for $${winningBid}`);
+  }else{
+    bidLog.push(`⏭️ ${prop} closed with no bids`);
   }
+  if(bidLog.length>100) bidLog.shift();
   state.currentIndex++;
   if(state.currentIndex>=state.properties.length){
+    bidLog.push('Auction complete!');
     alert('Auction complete!');
     nextPropertyBtn.disabled=true;
   }

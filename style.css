@@ -47,6 +47,9 @@ button{padding:10px 16px;border-radius:10px;border:none;cursor:pointer;font-weig
 .bid-row{display:flex;gap:8px;align-items:center;margin:8px 0}
 .bid-row input{width:120px}
 .current-leader{margin-top:12px;padding-top:12px;border-top:1px solid #334155}
+.bid-feed{margin-top:12px;font-size:.9rem}
+.bid-feed ul{list-style:none;padding:0;margin:6px 0 0}
+.bid-feed li{padding:4px 0;border-bottom:1px dashed #334155}
 .history{background:#0f172a;padding:16px;border-radius:12px}
 table{width:100%;border-collapse:collapse}
 th,td{padding:8px;text-align:left;border-bottom:1px solid #334155}

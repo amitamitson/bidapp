@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Property Auction</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🏠 Property Auction</h1>
+    <p>Random property order, budget-limited bidding</p>
+  </header>
+
+  <main id="app">
+    <section class="setup" id="setup">
+      <h2>Setup Auction</h2>
+      <div class="form-grid">
+        <label>
+          Properties (one per line)
+          <textarea id="propertiesInput" rows="8" placeholder="123 Main St&#10;456 Oak Ave&#10;789 Pine Rd"></textarea>
+        </label>
+        <label>
+          Player Names (one per line)
+          <textarea id="playersInput" rows="4" placeholder="Alice&#10;Bob&#10;Charlie"></textarea>
+        </label>
+        <label>
+          Starting Budget per Player
+          <input id="budgetInput" type="number" min="1" value="1000"/>
+        </label>
+        <label>
+          Starting Bid Increment
+          <input id="incrementInput" type="number" min="1" value="10"/>
+        </label>
+      </div>
+      <button id="startBtn" class="primary">Start Auction</button>
+      <p class="hint">Hosted on GitHub Pages. Data stays in your browser.</p>
+    </section>
+
+    <section class="auction hidden" id="auction">
+      <div class="auction-header">
+        <div class="property-card">
+          <h2 id="currentPropertyName">Property</h2>
+          <div id="propertyIndex"></div>
+          <div class="progress">
+            <div id="progressBar"></div>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="nextPropertyBtn" class="secondary">Skip / Next Property</button>
+          <button id="resetBtn" class="danger">Reset</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="players-panel">
+          <h3>Players</h3>
+          <div id="playersList"></div>
+        </div>
+        <div class="bidding-panel">
+          <h3>Current Bidding</h3>
+          <div id="biddingInfo">No bids yet</div>
+          <div id="bidsContainer"></div>
+          <div class="current-leader">
+            <strong>Leading:</strong> <span id="leaderName">—</span> at <span id="leaderBid">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="history">
+        <h3>Auction History</h3>
+        <table id="historyTable">
+          <thead><tr><th>Property</th><th>Winner</th><th>Price</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
